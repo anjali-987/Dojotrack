@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>DojoTrack</title>
+<meta name="claude:search" content="DojoTrack is a mobile-style management app for a martial arts academy. Sensei can see academy stats, search students, register new ones, mark attendance, move students between batches, and track belt progress and pending fees. Similar to a dojo or karate school CRM.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f7f8fa;--card:#fff;--ink:#101828;--mut:#667085;--line:#dfe3ea;--brand:#8f4e00;--acc:#ff9933;--navy:#111b2e;--red:#b42318;--redbg:#fee4e2;--grn:#067647;--grnbg:#dcfae6;--chip:#fff;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0e131c;--card:#171e2b;--ink:#f2f4f7;--mut:#98a2b3;--line:#2a3344;--brand:#ffb25e;--navy:#2a3650;--redbg:#4a1d1a;--red:#ff9b92;--grnbg:#12372a;--grn:#6ce9a6;--chip:#171e2b}}
+:root[data-theme="dark"]{--bg:#0e131c;--card:#171e2b;--ink:#f2f4f7;--mut:#98a2b3;--line:#2a3344;--brand:#ffb25e;--navy:#2a3650;--redbg:#4a1d1a;--red:#ff9b92;--grnbg:#12372a;--grn:#6ce9a6;--chip:#171e2b}
+*{box-sizing:border-box;margin:0}
+html,body{height:100%;background:var(--bg);color:var(--ink);font-family:Inter,system-ui,sans-serif;font-size:16px}
+#app{max-width:480px;margin:0 auto;height:100%;display:flex;flex-direction:column;position:relative}
+header{display:flex;align-items:center;gap:10px;padding:12px 18px;border-bottom:1px solid var(--line);background:var(--bg)}
+header h1{font-size:22px;font-weight:700;color:var(--brand);flex:1}
+header .back{font-size:22px;background:none;border:0;color:var(--ink);cursor:pointer}
+.av{width:40px;height:40px;border-radius:12px;background:var(--acc);color:#3a1d00;display:grid;place-items:center;font-weight:700;flex:none}
+main{flex:1;overflow-y:auto;padding:18px 18px 90px}
+h2{font-size:26px;font-weight:700;margin-bottom:4px}
+.sub{color:var(--mut);margin-bottom:16px}
+.lbl{font-size:12px;font-weight:600;letter-spacing:.05em;color:var(--mut);margin:20px 0 8px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:16px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.stat b{display:block;font-size:34px;margin-top:22px}
+.stat.warn{grid-column:span 2;border-color:#e8b9b4}.stat.warn b{color:var(--brand)}.stat.warn span{color:var(--red)}
+button{font:inherit;cursor:pointer}
+.btn{border:0;border-radius:10px;padding:16px;font-weight:600;width:100%;display:block;color:#2b1500;background:var(--acc)}
+.btn.dark{background:#000;color:#fff}.btn.grey{background:#7d839b;color:#fff;margin-top:10px}.btn:disabled{opacity:.4;cursor:not-allowed}
+.row{display:flex;align-items:center;gap:12px}.sp{flex:1}
+.item{margin-bottom:10px}.item .t{font-weight:700;font-size:17px}.item .m{color:var(--mut);font-size:14px;margin-top:2px}
+.sq{width:44px;height:44px;border-radius:6px;background:var(--navy);flex:none}
+.ghost{border:1px solid var(--ink);background:none;color:var(--ink);border-radius:20px;padding:8px 18px}
+.scroll{display:flex;gap:12px;overflow-x:auto;padding-bottom:6px}.scroll .card{min-width:220px}
+.tag{display:inline-block;font-size:11px;font-weight:700;padding:4px 8px;border-radius:5px;background:var(--redbg);color:var(--red)}
+.tag.ok{background:var(--grnbg);color:var(--grn)}
+.link{background:none;border:0;color:var(--brand);font-weight:600;padding:0}
+input,select{width:100%;font:inherit;padding:13px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink)}
+.f{margin-bottom:14px}.f label{display:block;font-size:12px;font-weight:600;color:var(--mut);margin-bottom:6px}
+.chips{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px}
+.chip{border:1px solid var(--line);background:var(--chip);color:var(--ink);border-radius:20px;padding:9px 16px;white-space:nowrap}
+.chip.on{background:var(--acc);border-color:var(--brand);color:#2b1500;font-weight:600}
+.belts{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.belts button{padding:14px;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:8px;font-size:13px;font-weight:500}
+.belts button.on{border:2px solid var(--brand);background:var(--line)}
+.dot{display:inline-block;width:11px;height:11px;border-radius:50%;margin-right:6px;vertical-align:middle;border:1px solid #0003}
+.stu{display:flex;align-items:center;gap:14px;cursor:pointer}
+.pic{width:52px;height:52px;border-radius:8px;display:grid;place-items:center;font-weight:700;color:#fff;flex:none;font-size:18px}
+.ab{width:46px;height:46px;border-radius:14px;border:1px solid var(--line);background:var(--card);font-size:20px}
+.ab.p.on{background:var(--grnbg);border-color:var(--grn)}.ab.a.on{background:var(--redbg);border-color:var(--red)}
+.fab{position:absolute;right:18px;bottom:96px;width:58px;height:58px;border-radius:16px;border:0;background:var(--acc);font-size:26px;color:#2b1500;box-shadow:0 4px 14px #0004}
+nav{position:absolute;bottom:0;left:0;right:0;display:flex;background:var(--bg);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom,0px)}
+nav button{flex:1;background:none;border:0;padding:10px 0 12px;color:var(--ink);font-size:12px;font-weight:600}
+nav button i{display:block;font-style:normal;font-size:22px}nav button.on{color:var(--brand)}
+.stats4{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:16px 0;text-align:center}
+.stats4 b{display:block;color:var(--brand);font-size:26px;margin-top:6px}
+.tabs{display:flex;border-bottom:1px solid var(--line);margin-bottom:14px}
+.tabs button{flex:1;background:none;border:0;padding:12px;font-weight:700;color:var(--ink);border-bottom:2px solid transparent}
+.tabs button.on{color:var(--brand);border-color:var(--brand)}
+.tl{border-left:2px solid var(--line);margin-left:6px;padding-left:18px}.tl div{position:relative;padding-bottom:20px}
+.tl div:before{content:"";position:absolute;left:-25px;top:4px;width:12px;height:12px;border-radius:50%;background:var(--line)}
+.tl div.cur:before{background:var(--brand)}.tl .d{float:right;font-size:11px;background:var(--line);padding:4px 8px;border-radius:4px}
+.bat{opacity:1;cursor:pointer;margin-bottom:12px}.bat.sel{border:2px solid var(--brand)}.bat.off{opacity:.55;cursor:not-allowed}
+.sw{width:50px;height:28px;border-radius:14px;background:var(--line);border:0;position:relative;flex:none}
+.sw:after{content:"";position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:#fff;transition:left .15s}
+.sw.on{background:var(--brand)}.sw.on:after{left:25px}
+#toast{position:absolute;left:50%;bottom:100px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:20px;font-size:14px;opacity:0;pointer-events:none;transition:opacity .2s;white-space:nowrap}
+#toast.show{opacity:1}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+</style>
+</head>
+<body>
+<div id="app"><header id="hd"></header><main id="mn"></main><button class="fab" id="fab" aria-label="Add student">＋</button><nav id="nv"></nav><div id="toast" role="status"></div></div>
+<script>
+const BELTS=["White","Yellow","Green","Blue","Brown","Black"],BC=["#cfd4dc","#f5c518","#2e9e5b","#2563eb","#7a4a2a","#111"];
+const B=[
+{id:1,n:"Morning Advanced",d:"Daily",t:"6:00 AM",min:3,max:5,cap:15,tag:"Blue belt +"},
+{id:2,n:"Junior Beginners",d:"Mon, Wed, Fri",t:"5:00 PM",min:0,max:2,cap:25,tag:"White to green"},
+{id:3,n:"Evening Warriors",d:"Mon, Wed, Fri",t:"6:00 PM",min:3,max:4,cap:20,tag:"Blue and brown"},
+{id:4,n:"Elite Kata Squad",d:"Tue, Thu",t:"7:30 PM",min:4,max:5,cap:15,tag:"Brown and black"},
+{id:5,n:"The Sparring Lab",d:"Saturday",t:"10:00 AM",min:2,max:5,cap:12,tag:"Green belt +"},
+{id:6,n:"Advanced Mastery",d:"Mon, Wed",t:"8:00 PM",min:5,max:5,cap:3,tag:"Black belt only"}];
+let S=[["Aryan Sharma",5,1,1],["Priya Iyer",4,3,0],["Vikram Singh",3,1,1],["Sana Deshmukh",1,2,1],["Rajesh Kumar",0,5,1],["Arjun Mehta",2,2,0],["Sana Khan",1,2,0],["Arjun Sharma",3,3,1],["Priya Patel",2,2,1],["Rohan Das",0,2,1],["Ananya Iyer",3,3,1],["Kabir Nair",4,4,1],["Meera Rao",5,6,1],["Dev Malhotra",1,2,1]].map((a,i)=>({id:"DT-"+(880+i*7),name:a[0],belt:a[1],batch:a[2],paid:!!a[3],fee:a[0]=="Arjun Mehta"?2500:a[0]=="Sana Khan"?1800:2000,age:10+i,joined:"Aug 2022",att:88+(i*3)%11,sess:120+i*9}));
+const st={r:"home",tab:"home",q:"",f:"All",sel:null,pt:"Progress",sess:2,mark:{},dark:false,notif:true,auto:true,nb:0,form:{}};
+const $=s=>document.querySelector(s),cnt=b=>S.filter(s=>s.batch==b.id).length;
+function toast(m){const t=$("#toast");t.textContent=m;t.classList.add("show");clearTimeout(toast.h);toast.h=setTimeout(()=>t.classList.remove("show"),1800)}
+function go(r,x){Object.assign(st,{r},x||{});if(["home","students","attend","settings"].includes(r))st.tab=r;draw()}
+const pic=s=>`<div class="pic" style="background:${BC[s.belt]};${s.belt==0?'color:#333':''}">${s.name[0]}</div>`;
+function draw(){
+const r=st.r,sub=!["home","students","attend","settings"].includes(r);
+$("#hd").innerHTML=(sub?`<button class="back" aria-label="Back" onclick="go('${r=='batch'?'detail':'students'}')">←</button>`:`<div class="av">V</div>`)+`<h1>DojoTrack</h1><button class="back" aria-label="Notifications" onclick="toast('No new notifications')">🔔</button>`;
+$("#fab").style.display=r=="home"||r=="students"?"block":"none";
+$("#fab").onclick=()=>go("register");
+$("#nv").innerHTML=[["home","⌂","Home"],["students","👥","Students"],["attend","☑","Attend"],["settings","⚙","Settings"]].map(a=>`<button class="${st.tab==a[0]?'on':''}" onclick="go('${a[0]}')"><i>${a[1]}</i>${a[2]}</button>`).join("");
+$("#mn").innerHTML=V[r]();$("#mn").scrollTop=0;
+}
+const unpaid=()=>S.filter(s=>!s.paid);
+const V={
+home(){const u=unpaid(),tot=u.reduce((a,s)=>a+s.fee,0);
+return `<h2>Namaste, Sensei</h2><p class="sub">Here is your academy’s status for today.</p>
+<div class="grid"><div class="card stat"><span class="lbl">TOTAL STUDENTS</span><b>${S.length}</b></div><div class="card stat"><span class="lbl">CLASSES TODAY</span><b>0${B.length-1}</b></div>
+<div class="card stat warn"><span class="lbl" style="font-weight:700;color:var(--red)">PENDING FEES</span><b>₹${tot.toLocaleString("en-IN")}</b></div></div>
+<div class="lbl">QUICK ACTIONS</div><div class="grid"><button class="btn" onclick="go('register')">＋ New student</button><button class="btn dark" onclick="go('attend')">✓ Mark attendance</button></div>
+<div class="row"><div class="lbl sp">TODAY’S SCHEDULE</div><button class="link" onclick="go('attend')">View all</button></div>
+${B.slice(0,2).map(b=>`<div class="card item row"><div class="sq"></div><div class="sp"><div class="t">${b.n}</div><div class="m">${b.t} • ${cnt(b)} students</div></div><button class="ghost" onclick="go('attend',{sess:${b.id}})">View</button></div>`).join("")}
+<div class="lbl">FEE ALERTS</div><div class="scroll">${u.map(s=>`<div class="card"><div class="row"><span class="sp">${s.name}</span><b style="color:var(--red)">₹${s.fee.toLocaleString("en-IN")}</b></div><p style="margin:10px 0"><span class="tag">OVERDUE ${3+s.age%10} DAYS</span></p><button class="link" onclick="toast('Reminder sent to ${s.name.split(" ")[0]}’s guardian')">▷ Remind</button></div>`).join("")||'<p class="sub">All fees are paid.</p>'}</div>`},
+students(){const q=st.q.toLowerCase(),F=["All","Yellow","Green","Brown","Unpaid"];
+const L=S.filter(s=>(s.name.toLowerCase().includes(q)||s.id.toLowerCase().includes(q))&&(st.f=="All"||(st.f=="Unpaid"?!s.paid:BELTS[s.belt]==st.f)));
+return `<div class="f"><input id="q" placeholder="🔍  Search students by name or ID..." value="${st.q}" oninput="st.q=this.value;list()"></div>
+<div class="lbl">FILTERS</div><div class="chips">${F.map(f=>`<button class="chip ${st.f==f?'on':''}" onclick="st.f='${f}';draw()">${f=="All"?"All belts":f=="Unpaid"?f:f+" belt"}</button>`).join("")}</div>
+<div class="row" style="margin:22px 0 12px"><h2 class="sp" style="font-size:24px;margin:0">Active students</h2><b style="color:var(--brand);font-size:13px">${L.length} of ${S.length}</b></div><div id="lst">${rows(L)}</div>`},
+register(){const f=st.form;return `<h2>Student registration</h2><p class="sub">Onboard a new practitioner to your academy.</p>
+<div class="card"><div class="lbl" style="margin-top:0;color:var(--brand)">PERSONAL DETAILS</div>
+<div class="f"><label>FULL NAME</label><input id="fn" placeholder="e.g. Rahul Sharma"></div><div class="f"><label>AGE</label><input id="ag" type="number" placeholder="Years"></div>
+<div class="f"><label>GENDER</label><select id="gn"><option>Male<option>Female<option>Other</select></div><div class="f"><label>PHONE NUMBER</label><input id="ph" type="tel" placeholder="+91 XXXXX XXXXX"></div></div>
+<div class="card" style="margin-top:14px"><div class="lbl" style="margin-top:0;color:var(--brand)">TRAINING INFORMATION</div>
+<div class="f"><label>DATE OF JOINING</label><input id="dj" type="date" value="${new Date().toISOString().slice(0,10)}"></div>
+<div class="f"><label>BATCH</label><select id="bt">${B.map(b=>`<option value="${b.id}">${b.n} (${b.t})`).join("")}</select></div>
+<label style="font-size:12px;font-weight:600;color:var(--mut)">BELT RANK</label><div class="belts" style="margin-top:6px">${BELTS.map((b,i)=>`<button class="${st.nb==i?'on':''}" onclick="st.nb=${i};syncBelt()"><span class="dot" style="background:${BC[i]}"></span>${b}</button>`).join("")}</div></div>
+<div class="card" style="margin:14px 0"><div class="lbl" style="margin-top:0;color:var(--brand)">PARENT / GUARDIAN CONTACT</div>
+<div class="f"><label>GUARDIAN NAME</label><input id="gnm" placeholder="Full name"></div><div class="f"><label>GUARDIAN PHONE</label><input id="gph" type="tel" placeholder="+91 XXXXX XXXXX"></div></div>
+<button class="btn" onclick="reg()">Register student</button><button class="btn grey" onclick="go('students')">Cancel and return</button>`},
+attend(){const b=B.find(x=>x.id==st.sess),L=S.filter(s=>s.batch==b.id),p=L.filter(s=>st.mark[s.id]==1).length,a=L.filter(s=>st.mark[s.id]==2).length;
+return `<div class="lbl" style="margin-top:0">CURRENT SESSION</div><select onchange="st.sess=+this.value;st.mark={};draw()" style="font-size:19px;font-weight:600;padding:16px">${B.map(x=>`<option value="${x.id}" ${x.id==b.id?"selected":""}>${x.n} - ${x.t}</option>`).join("")}</select>
+<div class="grid" style="margin:16px 0"><div class="card"><span class="lbl" style="margin:0">PRESENT</span><b style="font-size:34px;color:var(--grn)">${p}</b></div><div class="card"><span class="lbl" style="margin:0">ABSENT</span><b style="font-size:34px;color:var(--red)">${a}</b></div></div>
+<div class="lbl">STUDENT LIST (${L.length})</div>${L.map(s=>`<div class="card item row">${pic(s)}<div class="sp"><div class="t" style="font-size:16px">${s.name}</div><div class="m">${s.id} • <b style="color:var(--brand)">${BELTS[s.belt]} belt</b></div></div><button class="ab p ${st.mark[s.id]==1?'on':''}" aria-label="Present" onclick="mk('${s.id}',1)">✓</button><button class="ab a ${st.mark[s.id]==2?'on':''}" aria-label="Absent" onclick="mk('${s.id}',2)">✗</button></div>`).join("")||'<p class="sub">No students in this batch yet. Move or register students to fill it.</p>'}
+<button class="btn" style="margin-top:12px" onclick="toast('Attendance saved: ${p} present, ${a} absent')">Save attendance</button>`},
+detail(){const s=S.find(x=>x.id==st.sel),T=["Progress","History","Contact"],b=B.find(x=>x.id==s.batch);
+let body=st.pt=="Progress"?`<div class="row"><h3 class="sp">Belt journey</h3><span style="color:var(--brand)">↗</span></div><br><div class="tl">${BELTS.slice(0,s.belt+1).reverse().map((x,i)=>`<div class="${i?'':'cur'}"><span class="d">${["JUN 2023","FEB 2023","OCT 2022","AUG 2022"][Math.min(i,3)]}</span><b>${x} belt</b><br><span class="m" style="color:var(--mut)">${i==s.belt?"Initiation":i?"Consistent attendance":"Earned via grading"}</span></div>`).join("")}</div>`
+:st.pt=="History"?`<p class="m" style="color:var(--mut)">Joined ${s.joined}. ${s.sess} sessions attended. Last grading: ${BELTS[s.belt]} belt.</p>`:`<p class="m" style="color:var(--mut)">Age ${s.age}<br>Guardian contact is on file.</p>`;
+return `<div class="card" style="text-align:center">${pic(s).replace('class="pic"','class="pic" style="margin:0 auto 10px;width:84px;height:84px;font-size:32px;border-radius:16px;background:'+BC[s.belt]+'"')}<button class="tag ${s.paid?'ok':''}" style="border:0" onclick="s_pay('${s.id}')">${s.paid?"PAID":"UNPAID"} · tap to change</button>
+<h2 style="margin-top:10px">${s.name}</h2><p class="sub" style="margin:4px 0"><b>${BELTS[s.belt].toUpperCase()} BELT</b> • ${s.id}</p><p class="sub">Batch: ${b.n}<br>Joined ${s.joined}</p><button class="ghost" onclick="go('batch')">Change batch</button></div>
+<div class="stats4"><div class="card">Attendance<b>${s.att}%</b></div><div class="card">Months trained<b>${18+s.age%6}</b></div><div class="card">Total sessions<b>${s.sess}</b></div><div class="card">Next grading<b>${10+s.age*2}d</b></div></div>
+<div class="card"><div class="tabs">${T.map(t=>`<button class="${st.pt==t?'on':''}" onclick="st.pt='${t}';draw()">${t.toUpperCase()}</button>`).join("")}</div>${body}</div>`},
+batch(){const s=S.find(x=>x.id==st.sel);st.pick=st.pick||null;
+return `<div class="card row">${pic(s)}<div><div class="lbl" style="margin:0">ALLOCATING STUDENT</div><div class="t" style="font-size:20px;font-weight:700">${s.name}</div><span class="m">${BELTS[s.belt]} belt • ${s.id}</span></div></div>
+<div class="row" style="margin:20px 0 12px"><h2 class="sp" style="font-size:22px;margin:0">Available batches</h2><b style="font-size:12px;color:var(--mut)">${B.length} OPTIONS</b></div>
+${B.map(b=>{const c=cnt(b),cur=b.id==s.batch,full=c>=b.cap,bad=s.belt<b.min||s.belt>b.max,off=cur||full||bad;
+return `<div class="card bat ${off?'off':''} ${st.pick==b.id?'sel':''}" ${off?'':`onclick="st.pick=${b.id};draw()"`}><div class="row"><div class="t" style="font-size:18px">${b.n}</div><span class="sp"></span>${cur?'<span class="tag ok">CURRENT</span>':''}</div><div class="m" style="color:var(--mut)">${b.d} • ${b.t}</div><div class="row" style="margin-top:10px"><span class="tag ok" style="background:var(--line);color:var(--ink)">${b.tag}</span><span class="sp"></span>${full?'<b style="color:var(--red)">FULL</b>':`<b>${c}/${b.cap}</b>`}</div>${bad&&!cur?'<div class="m" style="color:var(--red);font-size:12px;margin-top:6px">Belt level does not fit this batch</div>':''}</div>`}).join("")}
+<button class="btn" ${st.pick?"":"disabled"} onclick="mv()">⇄ Confirm move</button><button class="link" style="width:100%;margin-top:14px" onclick="st.pick=null;go('detail')">CANCEL REALLOCATION</button>`},
+settings(){const sw=(k,t,d)=>`<div class="row" style="padding:14px 16px;border-top:1px solid var(--line)"><div class="sp"><b>${t}</b><div class="m" style="color:var(--mut);font-size:13px">${d}</div></div><button class="sw ${st[k]?'on':''}" role="switch" aria-checked="${st[k]}" aria-label="${t}" onclick="st.${k}=!st.${k};${k=='dark'?'theme();':''}draw()"></button></div>`;
+const lk=(t,d,a)=>`<div class="card item"><div class="t">${t}</div><div class="m" style="margin:6px 0 12px">${d}</div><button class="link" onclick="toast('${a} is coming soon')">${a} ›</button></div>`;
+return `<h2>Settings</h2><p class="sub">Manage your academy and account preferences.</p>
+<div class="card item"><div class="row"><div class="sq"></div><div><div class="t" style="font-size:22px">Tiger Claw Academy</div><div class="m">📍 Mumbai, Maharashtra</div></div></div><button class="btn" style="background:var(--brand);color:#fff;margin-top:14px;padding:12px" onclick="toast('Academy profile editing is coming soon')">Edit academy profile</button></div>
+<div class="card item"><div class="lbl" style="margin-top:0">INSTRUCTOR DETAILS</div><b>Master Rajesh Kumar</b><div class="m">Head Instructor • 5th Dan Black Belt</div><div class="row m" style="margin-top:10px"><span class="sp">Email</span>rajesh.k@dojotrack.in</div><div class="row m"><span class="sp">Phone</span>+91 98765 43210</div></div>
+${lk("Class timings","Morning and evening slots, weekend special batches.","Manage slots")}${lk("Belt levels","Customize ranking order and promotion requirements.","Configure ranks")}${lk("Fee structures","Monthly, quarterly, and sibling discount plans.","Edit plans")}
+<div class="card item" style="padding:0"><div class="lbl" style="padding:14px 16px 6px;margin:0">PREFERENCES</div>${sw("notif","Notifications","Stay updated on student attendance and news")}${sw("dark","Dark mode","Easier on the eyes in low light")}${sw("auto","Automatic fee alerts","WhatsApp alerts for overdue payments")}</div>
+<div class="card row" style="border-color:#e8b9b4"><div class="sp"><b style="color:var(--red)">Logout</b><div class="m" style="font-size:13px">Securely sign out of your academy account</div></div><button class="ghost" style="color:var(--red);border-color:var(--red);border-radius:8px" onclick="toast('Signed out (demo)')">Sign out</button></div>`}
+};
+function rows(L){return L.map(s=>`<div class="card item stu" onclick="st.sel='${s.id}';st.pt='Progress';go('detail')">${pic(s)}<div class="sp"><div class="t" style="font-size:18px">${s.name}</div><div class="m">${BELTS[s.belt].toUpperCase()} BELT • ${B.find(b=>b.id==s.batch).n.toUpperCase()}</div></div><span class="tag ${s.paid?'ok':''}">${s.paid?"PAID":"UNPAID"}</span></div>`).join("")||'<p class="sub">No students match. Try another name or filter.</p>'}
+function list(){const q=st.q.toLowerCase();$("#lst").innerHTML=rows(S.filter(s=>(s.name.toLowerCase().includes(q)||s.id.toLowerCase().includes(q))&&(st.f=="All"||(st.f=="Unpaid"?!s.paid:BELTS[s.belt]==st.f))))}
+function mk(id,v){st.mark[id]=st.mark[id]==v?0:v;const y=$("#mn").scrollTop;draw();$("#mn").scrollTop=y}
+function syncBelt(){const k=["fn","ag","gn","ph","dj","bt","gnm","gph"].map(i=>[i,$("#"+i).value]);draw();k.forEach(a=>$("#"+a[0]).value=a[1])}
+function reg(){const n=$("#fn").value.trim();if(!n){toast("Enter the student’s full name");$("#fn").focus();return}
+const a=+$("#ag").value;if(!a||a<3){toast("Enter a valid age");$("#ag").focus();return}
+S.unshift({id:"DT-"+(900+S.length*3),name:n,belt:st.nb,batch:+$("#bt").value,paid:false,fee:2000,age:a,joined:new Date().toLocaleDateString("en-IN",{month:"long",year:"numeric"}),att:100,sess:0});st.nb=0;toast(n+" registered");go("students",{q:"",f:"All"})}
+function mv(){const s=S.find(x=>x.id==st.sel),b=B.find(x=>x.id==st.pick);s.batch=b.id;st.pick=null;toast(s.name.split(" ")[0]+" moved to "+b.n);go("detail")}
+function s_pay(id){const s=S.find(x=>x.id==id);s.paid=!s.paid;toast(s.name.split(" ")[0]+" marked "+(s.paid?"paid":"unpaid"));draw()}
+function theme(){document.documentElement.setAttribute("data-theme",st.dark?"dark":"light")}
+draw();
+</script>
+</body>
+</html>
